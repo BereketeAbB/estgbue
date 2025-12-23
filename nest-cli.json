@@ -1,0 +1,16 @@
+{
+  "projects": {
+    "mezgeb": {
+      "type": "library",
+      "root": "libs/mezgeb",
+      "entryFile": "index",
+      "sourceRoot": "libs/mezgeb/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/mezgeb/tsconfig.lib.json"
+      }
+    }
+  },
+  "compilerOptions": {
+    "webpack": false
+  }
+}

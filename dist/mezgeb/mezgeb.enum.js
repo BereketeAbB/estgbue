@@ -1,0 +1,23 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.RecordDeletion = exports.RecordUpdate = exports.RecordInsertion = exports.RollbackRequestAudit = exports.CommitRequestAudit = exports.RegisterRequestAudit = exports.DeadAuditRoutingKey = exports.AuditDeadLetterExchange = exports.AuditLoggerRMQTopic = exports.AuditLoggerRMQQueue = exports.ClientLoggerInterceptor = exports.EAuditLogRequestMethod = void 0;
+var EAuditLogRequestMethod;
+(function (EAuditLogRequestMethod) {
+    EAuditLogRequestMethod["GET"] = "GET";
+    EAuditLogRequestMethod["POST"] = "POST";
+    EAuditLogRequestMethod["PUT"] = "PUT";
+    EAuditLogRequestMethod["DELETE"] = "DELETE";
+    EAuditLogRequestMethod["PATCH"] = "PATCH";
+    EAuditLogRequestMethod["EVENT"] = "EVENT";
+})(EAuditLogRequestMethod || (exports.EAuditLogRequestMethod = EAuditLogRequestMethod = {}));
+exports.ClientLoggerInterceptor = 'AUDIT_LOGGER_RMQ_CLIENT';
+exports.AuditLoggerRMQQueue = 'audit';
+exports.AuditLoggerRMQTopic = 'audit-log-topic';
+exports.AuditDeadLetterExchange = 'dead_letter_exchange';
+exports.DeadAuditRoutingKey = 'audit.dead';
+exports.RegisterRequestAudit = 'register-request-audit';
+exports.CommitRequestAudit = 'commit-request-audit';
+exports.RollbackRequestAudit = 'rollback-request-audit';
+exports.RecordInsertion = 'record-insertion';
+exports.RecordUpdate = 'record-update';
+exports.RecordDeletion = 'record-delete';
