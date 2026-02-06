@@ -9,15 +9,20 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MezgebModule = void 0;
 const common_1 = require("@nestjs/common");
 const client_module_1 = require("./mezgeb/client/client.module");
+const core_1 = require("@nestjs/core");
+const audit_module_1 = require("./mezgeb/listener/audit.module");
 let MezgebModule = class MezgebModule {
 };
 exports.MezgebModule = MezgebModule;
 exports.MezgebModule = MezgebModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            client_module_1.ClientModule
+            client_module_1.AuditClientModule,
+            audit_module_1.AuditListenerModule
         ],
-        providers: [],
+        providers: [
+            core_1.Reflector
+        ],
         exports: [],
     })
 ], MezgebModule);

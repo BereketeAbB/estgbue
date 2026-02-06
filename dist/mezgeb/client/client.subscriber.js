@@ -36,26 +36,45 @@ let ClientSubscriber = class ClientSubscriber {
         };
         this.rmsRMQClient.emit(mezgeb_enum_1.RecordInsertion, payload);
     }
-    afterQuery(event) {
-        if (!event.success ||
-            !(event.query.startsWith('DELETE') || event.query.startsWith('UPDATE'))) {
+    afterUpdate(event) {
+        var _a, _b, _c;
+        if (!event.databaseEntity || !event.entity)
             return;
-        }
         const ds = this.dataSource;
         const payload = {
-            createdAt: new Date(),
-            query: event.query,
-            requestId: ds.requestId,
-            parameters: event.parameters,
             user: ds.user,
+            entityName: event.metadata.tableName,
+            entityId: (_b = (_a = event.entity) === null || _a === void 0 ? void 0 : _a.id) !== null && _b !== void 0 ? _b : (_c = event.databaseEntity) === null || _c === void 0 ? void 0 : _c.id,
+            requestId: ds.requestId,
+            createdAt: new Date(),
+            before: event.databaseEntity,
+            after: event.entity,
         };
-        this.rmsRMQClient.emit(event.query.startsWith('DELETE') ? mezgeb_enum_1.RecordDeletion : mezgeb_enum_1.RecordUpdate, payload);
+        this.rmsRMQClient.emit(mezgeb_enum_1.RecordUpdate, payload);
+    }
+    afterRemove(event) {
+        var _a;
+        const before = (_a = event.databaseEntity) !== null && _a !== void 0 ? _a : event.entity;
+        if (!before)
+            return;
+        const ds = this.dataSource;
+        const payload = {
+            user: ds.user,
+            entityName: event.metadata.tableName,
+            entityId: before === null || before === void 0 ? void 0 : before.id,
+            requestId: ds.requestId,
+            createdAt: new Date(),
+            before,
+            after: null,
+        };
+        this.rmsRMQClient.emit(mezgeb_enum_1.RecordDeletion, payload);
     }
 };
 exports.ClientSubscriber = ClientSubscriber;
 exports.ClientSubscriber = ClientSubscriber = __decorate([
     (0, typeorm_1.EventSubscriber)(),
-    __param(1, (0, common_1.Inject)(mezgeb_enum_1.ClientLoggerInterceptor)),
+    __param(0, (0, common_1.Inject)(mezgeb_enum_1.AuditDatasource)),
+    __param(1, (0, common_1.Inject)(mezgeb_enum_1.ClientLoggerInterceptorKey)),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         microservices_1.ClientProxy])
 ], ClientSubscriber);

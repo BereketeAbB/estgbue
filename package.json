@@ -1,14 +1,25 @@
 {
   "name": "@estgbue/mezgeb",
-  "version": "0.0.1",
+  "version": "0.0.49",
+  "main": "./src/index",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "dependencies": {
-    "@nestjs/common": "^11.1.10",
-    "@nestjs/core": "^11.1.10",
-    "@nestjs/microservices": "^11.1.10",
+    "@nestjs/common": "^11.0.20",
+    "@nestjs/core": "^11.0.20",
+    "@nestjs/microservices": "^11.1.0",
+    "@nestjs/swagger": "^11.2.3",
     "@nestjs/typeorm": "^11.0.0",
     "crypto": "^1.0.1",
+    "dotenv": "^17.2.3",
     "rxjs": "^7.8.2",
-    "typeorm": "^0.3.28"
+    "typeorm": "^0.3.28",
+    "typeorm-extension": "^3.7.3"
   },
   "devDependencies": {
     "@types/node": "^25.0.3"

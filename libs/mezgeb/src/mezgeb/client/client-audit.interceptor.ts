@@ -13,14 +13,16 @@ import { randomUUID } from 'crypto';
 import { AUDIT_RMQ_EVENT } from './event-audit.decorator';
 import { IGNORE_AUDIT_LOGGER } from './ignore-logger.decorator';
 import { ApproveTransactionPayload, CreateAuditLogDto } from '../mezgeb.dto';
-import { CommitRequestAudit, EAuditLogRequestMethod, RegisterRequestAudit, RollbackRequestAudit } from '../mezgeb.enum';
+import { AuditDatasource, ClientLoggerInterceptorKey, CommitRequestAudit, EAuditLogRequestMethod, RegisterRequestAudit, RollbackRequestAudit } from '../mezgeb.enum';
+import { InjectDataSource } from '@nestjs/typeorm';
 
 @Injectable()
 export class ClientLoggerInterceptor implements NestInterceptor {
   constructor(
     private reflector: Reflector,
+    // @InjectDataSource()
     private readonly connection: DataSource,
-    @Inject(ClientLoggerInterceptor)
+    @Inject(ClientLoggerInterceptorKey)
     private readonly rmsRMQClient: ClientProxy,
   ) {}
 
@@ -83,21 +85,22 @@ export class ClientLoggerInterceptor implements NestInterceptor {
   ) {
     const req = context.switchToHttp().getRequest();
 
-    const { ip, ips, method, originalUrl, headers, body, params, user } = req;
+    const { ip, ips, method, originalUrl, headers, body, params, auditUser, user } = req;
 
     const ds: any = this.connection;
     const userPayload = (ds.user = {
-      id: user?.id,
-      name: `${user?.firstName}  ${user?.lastName}`,
-      organizationId: user?.organization?.id,
-      organizationName: user?.organization?.name,
+      id: auditUser?.id ?? user?.id,
+      name: `${auditUser?.firstName ?? user?.firstName}  ${auditUser?.lastName ?? user?.lastName}`,
+      organizationId: auditUser?.organization?.id ?? user?.organization?.id,
+      organizationName: auditUser?.organization?.name ?? user?.organization?.name,
+      ...(auditUser ?? user),
     });
 
     const log: CreateAuditLogDto = {
       id: requestId,
       requestMethod: method,
-      application: process.env.APPLICATION_NAME!,
-      module: originalUrl.split('/')[2],
+      application: process.env.APPLICATION_NAME! ?? process.env.APP_NAME! ?? 'DEFAULT',
+      module: originalUrl.split('/')[2] ?? 'DEFAULT',
       requestBody: originalUrl.includes('/auth') ? {} : body,
       requestHeader: this.mapHeaders(headers),
       statusCode: 201,
@@ -123,8 +126,8 @@ export class ClientLoggerInterceptor implements NestInterceptor {
     const log: CreateAuditLogDto = {
       id: requestId,
       requestMethod: EAuditLogRequestMethod.EVENT,
-      application: process.env.APPLICATION_NAME!,
-      module: eventPattern,
+      application: process.env.APPLICATION_NAME! ?? process.env.APP_NAME! ?? 'DEFAULT',
+      module: eventPattern ?? 'DEFAULT',
       requestBody: eventPayload,
       requestHeader: {},
       statusCode: 201,

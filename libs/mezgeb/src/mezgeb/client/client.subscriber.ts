@@ -1,21 +1,23 @@
 import { Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
-  AfterQueryEvent,
   DataSource,
   EntitySubscriberInterface,
   EventSubscriber,
   InsertEvent,
+  RemoveEvent,
+  UpdateEvent,
 } from 'typeorm';
-import { CreateEventDTO, EmitQueryDTO } from '../mezgeb.dto';
-import { ClientLoggerInterceptor, RecordDeletion, RecordInsertion, RecordUpdate } from '../mezgeb.enum';
+import { ChangeEventDTO, CreateEventDTO } from '../mezgeb.dto';
+import { AuditDatasource, ClientLoggerInterceptorKey, RecordDeletion, RecordInsertion, RecordUpdate } from '../mezgeb.enum';
 
 
 @EventSubscriber()
 export class ClientSubscriber implements EntitySubscriberInterface {
   constructor(
+    @Inject(AuditDatasource)
     private readonly dataSource: DataSource,
-    @Inject(ClientLoggerInterceptor)
+    @Inject(ClientLoggerInterceptorKey)
     private readonly rmsRMQClient: ClientProxy,
   ) {
     dataSource.subscribers.push(this);
@@ -35,26 +37,38 @@ export class ClientSubscriber implements EntitySubscriberInterface {
     this.rmsRMQClient.emit(RecordInsertion, payload);
   }
 
-  afterQuery(event: AfterQueryEvent<any>): Promise<any> | void {
-    if (
-      !event.success ||
-      !(event.query.startsWith('DELETE') || event.query.startsWith('UPDATE'))
-    ) {
-      return;
-    }
+  afterUpdate(event: UpdateEvent<any>): Promise<any> | void {
+    if (!event.databaseEntity || !event.entity) return;
 
     const ds: any = this.dataSource;
-    const payload: EmitQueryDTO = {
-      createdAt: new Date(),
-      query: event.query,
-      requestId: ds.requestId,
-      parameters: event.parameters,
+    const payload: ChangeEventDTO = {
       user: ds.user,
+      entityName: event.metadata.tableName,
+      entityId: (event.entity as any)?.id ?? (event.databaseEntity as any)?.id,
+      requestId: ds.requestId,
+      createdAt: new Date(),
+      before: event.databaseEntity,
+      after: event.entity,
     };
 
-    this.rmsRMQClient.emit(
-      event.query.startsWith('DELETE') ? RecordDeletion : RecordUpdate,
-      payload,
-    );
+    this.rmsRMQClient.emit(RecordUpdate, payload);
+  }
+
+  afterRemove(event: RemoveEvent<any>): Promise<any> | void {
+    const before = event.databaseEntity ?? event.entity;
+    if (!before) return;
+
+    const ds: any = this.dataSource;
+    const payload: ChangeEventDTO = {
+      user: ds.user,
+      entityName: event.metadata.tableName,
+      entityId: (before as any)?.id,
+      requestId: ds.requestId,
+      createdAt: new Date(),
+      before,
+      after: null,
+    };
+
+    this.rmsRMQClient.emit(RecordDeletion, payload);
   }
 }

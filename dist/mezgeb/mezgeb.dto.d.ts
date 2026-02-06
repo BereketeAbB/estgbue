@@ -1,14 +1,14 @@
 import { EAuditLogRequestMethod } from "./mezgeb.enum";
 export declare class CreateAuditLogDto {
     requestMethod: EAuditLogRequestMethod;
-    id: string;
+    id?: string;
     application: string;
     module: string;
     requestBody: any;
     requestHeader: any;
     statusCode: number;
     ipAddress: string;
-    executionTime: number;
+    executionTime?: number;
     user: any;
 }
 export declare class UpdateEventDTO {
@@ -17,7 +17,7 @@ export declare class UpdateEventDTO {
     user: any;
     requestId: string;
     whereParams?: Record<string, any>;
-    setParams?: Record<string, any>;
+    setParams: Record<string, any>;
     createdAt: Date;
 }
 export declare class CreateEventDTO {
@@ -26,16 +26,37 @@ export declare class CreateEventDTO {
     entityName: string;
     user: any;
     requestId: string;
-    createdAt: Date;
+    createdAt?: Date;
     query?: string;
     parameters?: any[];
+}
+export declare class ChangeEventDTO {
+    entityName: string;
+    entityId?: string;
+    user: any;
+    requestId: string;
+    createdAt?: Date;
+    before?: any;
+    after?: any;
 }
 export declare class EmitQueryDTO {
     createdAt: Date;
     query: string;
-    parameters?: any[];
+    parameters: any[];
     requestId: string;
     user?: any;
+}
+export declare class AuditChildDto {
+    entity: any;
+    entityId: string;
+    entityName: string;
+    auditLogId: string;
+    queryMethod: 'INSERT_CHILD' | 'DELETE_CHILD';
+    payload?: {
+        name?: string;
+        description?: string;
+        id: string;
+    };
 }
 export declare class ApproveTransactionPayload {
     requestId: string;

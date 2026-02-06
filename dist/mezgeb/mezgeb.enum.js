@@ -1,6 +1,7 @@
 "use strict";
+var _a, _b, _c, _d;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RecordDeletion = exports.RecordUpdate = exports.RecordInsertion = exports.RollbackRequestAudit = exports.CommitRequestAudit = exports.RegisterRequestAudit = exports.DeadAuditRoutingKey = exports.AuditDeadLetterExchange = exports.AuditLoggerRMQTopic = exports.AuditLoggerRMQQueue = exports.ClientLoggerInterceptor = exports.EAuditLogRequestMethod = void 0;
+exports.AuditDatabaseName = exports.AuditTableSchema = exports.AuditCommandTableName = exports.AuditTableName = exports.RecordDeletion = exports.RecordUpdate = exports.RecordInsertion = exports.RollbackRequestAudit = exports.CommitRequestAudit = exports.RegisterRequestAudit = exports.DeadAuditRoutingKey = exports.AuditDeadLetterExchange = exports.AuditLoggerRMQTopic = exports.AuditLoggerRMQQueue = exports.ClientLoggerInterceptorKey = exports.AuditDatasource = exports.EAuditLogRequestMethod = void 0;
 var EAuditLogRequestMethod;
 (function (EAuditLogRequestMethod) {
     EAuditLogRequestMethod["GET"] = "GET";
@@ -10,7 +11,8 @@ var EAuditLogRequestMethod;
     EAuditLogRequestMethod["PATCH"] = "PATCH";
     EAuditLogRequestMethod["EVENT"] = "EVENT";
 })(EAuditLogRequestMethod || (exports.EAuditLogRequestMethod = EAuditLogRequestMethod = {}));
-exports.ClientLoggerInterceptor = 'AUDIT_LOGGER_RMQ_CLIENT';
+exports.AuditDatasource = 'AUDIT_DATASOURCE';
+exports.ClientLoggerInterceptorKey = 'AUDIT_LOGGER_RMQ_CLIENT';
 exports.AuditLoggerRMQQueue = 'audit';
 exports.AuditLoggerRMQTopic = 'audit-log-topic';
 exports.AuditDeadLetterExchange = 'dead_letter_exchange';
@@ -21,3 +23,7 @@ exports.RollbackRequestAudit = 'rollback-request-audit';
 exports.RecordInsertion = 'record-insertion';
 exports.RecordUpdate = 'record-update';
 exports.RecordDeletion = 'record-delete';
+exports.AuditTableName = (_a = process.env.AUDIT_LOG_TABLE) !== null && _a !== void 0 ? _a : 'audit_logs';
+exports.AuditCommandTableName = (_b = process.env.AUDIT_COMMAND_TABLE) !== null && _b !== void 0 ? _b : 'audit_log_commands';
+exports.AuditTableSchema = (_c = process.env.AUDIT_LOC_SCHEMA) !== null && _c !== void 0 ? _c : "audit";
+exports.AuditDatabaseName = (_d = process.env.AUDIT_DATABASE_NAME) !== null && _d !== void 0 ? _d : 'audit_db';

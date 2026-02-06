@@ -23,7 +23,9 @@ const event_audit_decorator_1 = require("./event-audit.decorator");
 const ignore_logger_decorator_1 = require("./ignore-logger.decorator");
 const mezgeb_enum_1 = require("../mezgeb.enum");
 let ClientLoggerInterceptor = class ClientLoggerInterceptor {
-    constructor(reflector, connection, rmsRMQClient) {
+    constructor(reflector, 
+    // @InjectDataSource()
+    connection, rmsRMQClient) {
         this.reflector = reflector;
         this.connection = connection;
         this.rmsRMQClient = rmsRMQClient;
@@ -59,21 +61,16 @@ let ClientLoggerInterceptor = class ClientLoggerInterceptor {
         }));
     }
     handleRequestAuditInitiation(context, next, requestId) {
-        var _a, _b;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
         const req = context.switchToHttp().getRequest();
-        const { ip, ips, method, originalUrl, headers, body, params, user } = req;
+        const { ip, ips, method, originalUrl, headers, body, params, auditUser, user } = req;
         const ds = this.connection;
-        const userPayload = (ds.user = {
-            id: user === null || user === void 0 ? void 0 : user.id,
-            name: `${user === null || user === void 0 ? void 0 : user.firstName}  ${user === null || user === void 0 ? void 0 : user.lastName}`,
-            organizationId: (_a = user === null || user === void 0 ? void 0 : user.organization) === null || _a === void 0 ? void 0 : _a.id,
-            organizationName: (_b = user === null || user === void 0 ? void 0 : user.organization) === null || _b === void 0 ? void 0 : _b.name,
-        });
+        const userPayload = (ds.user = Object.assign({ id: (_a = auditUser === null || auditUser === void 0 ? void 0 : auditUser.id) !== null && _a !== void 0 ? _a : user === null || user === void 0 ? void 0 : user.id, name: `${(_b = auditUser === null || auditUser === void 0 ? void 0 : auditUser.firstName) !== null && _b !== void 0 ? _b : user === null || user === void 0 ? void 0 : user.firstName}  ${(_c = auditUser === null || auditUser === void 0 ? void 0 : auditUser.lastName) !== null && _c !== void 0 ? _c : user === null || user === void 0 ? void 0 : user.lastName}`, organizationId: (_e = (_d = auditUser === null || auditUser === void 0 ? void 0 : auditUser.organization) === null || _d === void 0 ? void 0 : _d.id) !== null && _e !== void 0 ? _e : (_f = user === null || user === void 0 ? void 0 : user.organization) === null || _f === void 0 ? void 0 : _f.id, organizationName: (_h = (_g = auditUser === null || auditUser === void 0 ? void 0 : auditUser.organization) === null || _g === void 0 ? void 0 : _g.name) !== null && _h !== void 0 ? _h : (_j = user === null || user === void 0 ? void 0 : user.organization) === null || _j === void 0 ? void 0 : _j.name }, (auditUser !== null && auditUser !== void 0 ? auditUser : user)));
         const log = {
             id: requestId,
             requestMethod: method,
-            application: process.env.APPLICATION_NAME,
-            module: originalUrl.split('/')[2],
+            application: (_l = (_k = process.env.APPLICATION_NAME) !== null && _k !== void 0 ? _k : process.env.APP_NAME) !== null && _l !== void 0 ? _l : 'DEFAULT',
+            module: (_m = originalUrl.split('/')[2]) !== null && _m !== void 0 ? _m : 'DEFAULT',
             requestBody: originalUrl.includes('/auth') ? {} : body,
             requestHeader: this.mapHeaders(headers),
             statusCode: 201,
@@ -84,6 +81,7 @@ let ClientLoggerInterceptor = class ClientLoggerInterceptor {
         this.rmsRMQClient.emit(mezgeb_enum_1.RegisterRequestAudit, log);
     }
     handleEventAuditInitiation(context, next, requestId) {
+        var _a, _b;
         const eventPayload = context.getArgs()[0];
         const eventPattern = context.getArgs()[1].args[2];
         const ds = this.connection;
@@ -91,8 +89,8 @@ let ClientLoggerInterceptor = class ClientLoggerInterceptor {
         const log = {
             id: requestId,
             requestMethod: mezgeb_enum_1.EAuditLogRequestMethod.EVENT,
-            application: process.env.APPLICATION_NAME,
-            module: eventPattern,
+            application: (_b = (_a = process.env.APPLICATION_NAME) !== null && _a !== void 0 ? _a : process.env.APP_NAME) !== null && _b !== void 0 ? _b : 'DEFAULT',
+            module: eventPattern !== null && eventPattern !== void 0 ? eventPattern : 'DEFAULT',
             requestBody: eventPayload,
             requestHeader: {},
             statusCode: 201,
@@ -126,7 +124,7 @@ let ClientLoggerInterceptor = class ClientLoggerInterceptor {
 exports.ClientLoggerInterceptor = ClientLoggerInterceptor;
 exports.ClientLoggerInterceptor = ClientLoggerInterceptor = __decorate([
     (0, common_1.Injectable)(),
-    __param(2, (0, common_1.Inject)(ClientLoggerInterceptor)),
+    __param(2, (0, common_1.Inject)(mezgeb_enum_1.ClientLoggerInterceptorKey)),
     __metadata("design:paramtypes", [core_1.Reflector,
         typeorm_1.DataSource,
         microservices_1.ClientProxy])
